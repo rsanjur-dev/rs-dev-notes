@@ -1,7 +1,15 @@
 <script lang="ts">
 	import '../app.css';
-	import { page } from '$app/state';
-	let { children } = $props();
+	import { afterNavigate } from '$app/navigation';
+	import TopicNavigation from '#lib/TopicNavigation.svelte';
+	import type { LayoutProps } from './$types';
+
+	let { data, children }: LayoutProps = $props();
+	let mobileTopics: HTMLDetailsElement;
+
+	afterNavigate(() => {
+		if (mobileTopics) mobileTopics.open = false;
+	});
 </script>
 
 <svelte:head>
@@ -15,16 +23,22 @@
 <header class="site-header">
 	<div class="header-inner wrap">
 		<a href="/" class="wordmark"><img src="/favicon.svg" width="32" height="32" alt="" /> RS Dev Notes</a>
-		<nav aria-label="Principal">
-			<a href="/html" aria-current={page.url.pathname.startsWith('/html') ? 'location' : undefined}>HTML</a>
-			<a href="https://github.com/rsanjur-dev/rs-dev-notes">GitHub <span aria-hidden="true">↗</span></a>
-		</nav>
+		<a class="github-link" href="https://github.com/rsanjur-dev/rs-dev-notes">GitHub <span aria-hidden="true">↗</span></a>
 	</div>
 </header>
 
-<main id="contenido" class="wrap">
-	{@render children()}
-</main>
+<div class="docs-shell wrap">
+	<aside class="docs-sidebar" aria-label="Temas">
+		<TopicNavigation items={data.navigation} />
+	</aside>
+	<details class="mobile-topics" bind:this={mobileTopics}>
+		<summary>Temas</summary>
+		<TopicNavigation items={data.navigation} />
+	</details>
+	<main id="contenido">
+		{@render children()}
+	</main>
+</div>
 
 <footer class="site-footer wrap">
 	<span>RS Dev Notes</span>

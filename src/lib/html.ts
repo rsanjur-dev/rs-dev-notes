@@ -1,28 +1,12 @@
-export const statuses = {
-	recomendado: 'Recomendado',
-	contextual: 'Según el caso',
-	obsoleto: 'Obsoleto'
-} as const;
-
-export type Status = keyof typeof statuses;
-
-interface HtmlNote {
-	slug: string;
-	group: string;
-	summary: string;
-	advice: string;
-	example: string;
-	status: Status;
-	source: string;
-}
+import { makeNote, type Status } from './notes.js';
 
 const standard = 'https://html.spec.whatwg.org/multipage/';
 
 function note(
 	slug: string, group: string, summary: string, advice: string, example: string,
 	reference: string, status: Status = 'recomendado'
-): HtmlNote {
-	return { slug, group, summary, advice, example, status, source: standard + reference };
+) {
+	return makeNote(slug, '<' + slug + '>', group, summary, advice, example, standard + reference, status);
 }
 
 export const htmlNotes = [
@@ -90,20 +74,3 @@ export const htmlNotes = [
 		'Aplica text-align: center para centrar texto. Ajusta el layout con CSS si necesitas centrar cajas.',
 		'<p class="centrado">Texto centrado</p>\n<style>\n  .centrado { text-align: center; }\n</style>', 'obsolete.html#non-conforming-features', 'obsoleto')
 ];
-
-function normalize(value: string) {
-	return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-}
-
-export function searchHtml(query: string, status?: Status) {
-	const normalized = normalize(query.trim());
-	const tag = normalized.match(/^<\/?([a-z][a-z\d]*)\s*>?$/)?.[1];
-
-	return htmlNotes.filter((entry) => {
-		if (status && entry.status !== status) return false;
-		if (tag) return entry.slug === tag;
-
-		const text = normalize([entry.slug, entry.group, entry.summary, entry.advice].join(' '));
-		return normalized.split(/\s+/).every((word) => text.includes(word));
-	});
-}

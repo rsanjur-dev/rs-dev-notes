@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { htmlNotes, searchHtml } from '../src/lib/html';
+import { htmlNotes } from '../src/lib/html';
+import { catalog, findNote, getIndex } from '../src/lib/catalog';
+import { searchNotes } from '../src/lib/notes';
+import { topicIds } from '../src/lib/topics';
+
+const searchHtml = (query: string, status?: Parameters<typeof searchNotes>[2]) =>
+	searchNotes(getIndex('html'), query, status);
 
 describe('referencia HTML', () => {
 	test('encuentra etiquetas y términos sin distinguir acentos ni mayúsculas', () => {
@@ -17,4 +23,21 @@ describe('referencia HTML', () => {
 		expect(new Set(htmlNotes.map(({ slug }) => slug)).size).toBe(htmlNotes.length);
 		expect(htmlNotes.every(({ source }) => new URL(source).hostname === 'html.spec.whatwg.org')).toBe(true);
 	});
+});
+
+
+test('cada sección tiene fichas y rutas únicas', () => {
+	expect(topicIds).toEqual(['html', 'css', 'js', 'ts']);
+	for (const topic of topicIds) {
+		expect(catalog[topic].length).toBeGreaterThan(0);
+		expect(new Set(catalog[topic].map(({ slug }) => slug)).size).toBe(catalog[topic].length);
+	}
+	expect(findNote('css', 'grid')?.title).toBe('Grid');
+	expect(findNote('js', 'grid')).toBeUndefined();
+});
+
+test('el buscador encuentra sintaxis y combina tema y estado', () => {
+	expect(searchNotes(getIndex('js'), 'Array.prototype.map()').map(({ slug }) => slug)).toEqual(['array-map']);
+	expect(searchNotes(getIndex('ts'), 'moduleresolution', 'obsoleto').map(({ slug }) => slug)).toEqual(['module-resolution-classic']);
+	expect(searchNotes(getIndex(), '<button>').map(({ slug }) => slug)).toEqual(['button']);
 });

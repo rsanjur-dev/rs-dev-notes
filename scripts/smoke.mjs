@@ -15,9 +15,11 @@ try {
 	assert.equal(await page.locator('html').getAttribute('lang'), 'es');
 	assert.equal(await page.getByRole('link', { name: 'RS Dev Notes', exact: true }).locator('img').getAttribute('src', { timeout: 3000 }), '/favicon.svg');
 	assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#071329');
-	await page.getByLabel('Buscar etiquetas').fill('<BUTTON>');
+	const desktopIndex = page.locator('.docs-sidebar');
+	assert.equal(await desktopIndex.getByText('CSS', { exact: true }).locator('..').getAttribute('open'), null);
+	await page.getByLabel('Buscar fichas').fill('<BUTTON>');
 	await page.getByRole('status').getByText('1 ficha', { exact: true }).waitFor();
-	const button = page.getByRole('link', { name: /<button>/ });
+	const button = page.getByRole('main').getByRole('link', { name: /<button>/ });
 	await button.click();
 	await page.getByRole('heading', { name: '<button>', exact: true }).waitFor();
 	assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://dev.rsanjur.com/html/button');
@@ -28,7 +30,10 @@ try {
 
 	const sitemap = await context.request.get(base + '/sitemap.xml');
 	assert.equal(sitemap.status(), 200);
-	assert.match(await sitemap.text(), /<loc>https:\/\/dev\.rsanjur\.com\/html\/button<\/loc>/);
+	const sitemapXml = await sitemap.text();
+	for (const route of ['/html/button', '/css/grid', '/js/array-map', '/ts/narrowing']) {
+		assert.ok(sitemapXml.includes('<loc>https://dev.rsanjur.com' + route + '</loc>'));
+	}
 	const manifest = await context.request.get(base + '/manifest.webmanifest');
 	assert.equal(manifest.status(), 200);
 	assert.equal((await manifest.json()).display, 'standalone');
@@ -36,16 +41,42 @@ try {
 	const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
 	assert.deepEqual(installabilityErrors, []);
 
-	await page.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 10000 });
+	await desktopIndex.getByText('CSS', { exact: true }).click();
+	await desktopIndex.getByText('Layout', { exact: true }).click();
+	await desktopIndex.getByRole('link', { name: 'Grid', exact: true }).click();
+	await page.getByRole('heading', { name: 'Grid', exact: true }).waitFor();
+	assert.equal(await desktopIndex.getByRole('link', { name: 'Grid', exact: true }).getAttribute('aria-current'), 'page');
+
+	await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 15000 });
 	await context.setOffline(true);
-	await page.getByRole('link', { name: '← Referencia HTML' }).click();
+	const js = await page.goto(base + '/js');
+	assert.equal(js?.fromServiceWorker(), true);
+	await page.getByLabel('Buscar fichas').fill('Array.prototype.map()');
+	await page.getByRole('main').getByRole('link', { name: /Array.prototype.map/ }).click();
+	await page.getByRole('heading', { name: 'Array.prototype.map()', exact: true }).waitFor();
+	const ts = await page.goto(base + '/ts/narrowing');
+	assert.equal(ts?.fromServiceWorker(), true);
+	await page.getByRole('heading', { name: 'Narrowing', exact: true }).waitFor();
+	await page.goto(base + '/html');
 	await page.getByLabel('Estado').selectOption('obsoleto');
-	await page.getByRole('link', { name: /<font>/ }).click();
+	await page.getByRole('main').getByRole('link', { name: /<font>/ }).click();
 	await page.getByRole('heading', { name: 'Ejemplo de reemplazo' }).waitFor();
 	const offlineNavigation = await page.goto(base + '/html/input');
 	assert.equal(offlineNavigation?.fromServiceWorker(), true);
 	await page.getByRole('heading', { name: '<input>', exact: true }).waitFor();
 	assert.deepEqual(errors, []);
+
+	const mobileContext = await browser.newContext({ viewport: { width: 375, height: 812 } });
+	const mobile = await mobileContext.newPage();
+	await mobile.goto(base + '/ts');
+	const mobileIndex = mobile.locator('.mobile-topics');
+	assert.equal(await mobileIndex.getAttribute('open'), null);
+	await mobileIndex.getByText('Temas', { exact: true }).click();
+	await mobileIndex.getByText('Tipos', { exact: true }).click();
+	await mobileIndex.getByRole('link', { name: 'Narrowing', exact: true }).click();
+	await mobile.getByRole('heading', { name: 'Narrowing', exact: true }).waitFor();
+	assert.equal(await mobileIndex.getAttribute('open'), null);
+	assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 	console.log('Prerender, búsqueda, filtros, portapapeles, SEO, instalación y navegación offline verificados.');
 } finally {
 	await browser.close();

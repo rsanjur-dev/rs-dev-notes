@@ -31,7 +31,7 @@ try {
 	const sitemap = await context.request.get(base + '/sitemap.xml');
 	assert.equal(sitemap.status(), 200);
 	const sitemapXml = await sitemap.text();
-	for (const route of ['/html/button', '/css/grid', '/js/array-map', '/ts/narrowing']) {
+	for (const route of ['/html/button', '/html/textarea', '/html/video', '/html/thead', '/html/marquee', '/css/grid', '/js/array-map', '/ts/narrowing']) {
 		assert.ok(sitemapXml.includes('<loc>https://dev.rsanjur.com' + route + '</loc>'));
 	}
 	const manifest = await context.request.get(base + '/manifest.webmanifest');
@@ -61,9 +61,11 @@ try {
 	await page.getByLabel('Estado').selectOption('obsoleto');
 	await page.getByRole('main').getByRole('link', { name: /<font>/ }).click();
 	await page.getByRole('heading', { name: 'Ejemplo de reemplazo' }).waitFor();
-	const offlineNavigation = await page.goto(base + '/html/input');
-	assert.equal(offlineNavigation?.fromServiceWorker(), true);
-	await page.getByRole('heading', { name: '<input>', exact: true }).waitFor();
+	for (const tag of ['input', 'textarea', 'video', 'thead', 'template']) {
+		const offlineNavigation = await page.goto(base + '/html/' + tag);
+		assert.equal(offlineNavigation?.fromServiceWorker(), true);
+		await page.getByRole('heading', { name: '<' + tag + '>', exact: true }).waitFor();
+	}
 	assert.deepEqual(errors, []);
 
 	const mobileContext = await browser.newContext({ viewport: { width: 375, height: 812 } });

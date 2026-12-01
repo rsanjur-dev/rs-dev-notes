@@ -13,6 +13,8 @@ try {
 	assert.equal(home?.status(), 200);
 	assert.match(await home.text(), /href="\/html\/button"/);
 	assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+	assert.equal(await page.getByRole('link', { name: 'RS Dev Notes', exact: true }).locator('img').getAttribute('src', { timeout: 3000 }), '/favicon.svg');
+	assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#071329');
 	await page.getByLabel('Buscar etiquetas').fill('<BUTTON>');
 	await page.getByRole('status').getByText('1 ficha', { exact: true }).waitFor();
 	const button = page.getByRole('link', { name: /<button>/ });

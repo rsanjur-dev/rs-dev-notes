@@ -14,9 +14,32 @@ describe('referencia HTML', () => {
 	});
 
 	test('combina la búsqueda con el estado editorial', () => {
-		expect(searchHtml('font', 'obsoleto').map(({ slug }) => slug)).toEqual(['font']);
-		expect(searchHtml('font', 'recomendado')).toEqual([]);
+		expect(searchHtml('<font>', 'obsoleto').map(({ slug }) => slug)).toEqual(['font']);
+		expect(searchHtml('<font>', 'recomendado')).toEqual([]);
 		expect(searchHtml('sin coincidencias')).toEqual([]);
+	});
+
+	test('cubre los elementos del índice de WHATWG sin marcarlos como obsoletos', () => {
+		// HTML Standard, índice de elementos conformes, 2026-12-01. Excluye raíces extranjeras y elementos definidos por autores.
+		const nativeElements = [
+			'a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption',
+			'cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset',
+			'figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe',
+			'img input ins kbd label legend li link main map mark menu meta meter nav noscript object',
+			'ol optgroup option output p picture pre progress q rp rt ruby s samp script search section',
+			'select selectedcontent slot small source span strong style sub summary sup table tbody td template textarea tfoot',
+			'th thead time title tr track u ul var video wbr'
+		].join(' ').split(' ');
+		const extras = ['doctype', 'math', 'svg', 'custom-elements'];
+		const currentElements = htmlNotes.filter(({ status }) => status !== 'obsoleto').map(({ slug }) => slug);
+		const obsoleteElements = htmlNotes.filter(({ status }) => status === 'obsoleto').map(({ slug }) => slug);
+		const historical = [
+			'acronym applet basefont bgsound big blink center dir font frame frameset isindex keygen',
+			'listing marquee menuitem multicol nextid nobr noembed noframes param plaintext rb rtc spacer strike tt xmp'
+		].join(' ').split(' ');
+
+		expect(currentElements.sort()).toEqual([...nativeElements, ...extras].sort());
+		expect(obsoleteElements.sort()).toEqual(historical.sort());
 	});
 
 	test('las fichas tienen rutas únicas y una referencia primaria', () => {

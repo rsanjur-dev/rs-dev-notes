@@ -1,15 +1,10 @@
-import { makeNote, type Status } from './notes.js';
+import { htmlNote as note } from './html/define.js';
+import { documentNotes } from './html/document.js';
+import { formsAndTablesNotes } from './html/forms-tables.js';
+import { obsoleteNotes } from './html/obsolete.js';
+import { textNotes } from './html/text.js';
 
-const standard = 'https://html.spec.whatwg.org/multipage/';
-
-function note(
-	slug: string, group: string, summary: string, advice: string, example: string,
-	reference: string, status: Status = 'recomendado'
-) {
-	return makeNote(slug, '<' + slug + '>', group, summary, advice, example, standard + reference, status);
-}
-
-export const htmlNotes = [
+const starterNotes = [
 	note('main', 'Estructura', 'Identifica el contenido principal de la página.',
 		'Usa un solo main visible. Deja la navegación global y el pie compartido fuera.',
 		'<main id="contenido">\n  <h1>Referencia HTML</h1>\n</main>', 'grouping-content.html#the-main-element'),
@@ -31,7 +26,7 @@ export const htmlNotes = [
 	note('div', 'Estructura', 'Agrupa elementos en un contenedor genérico.',
 		'Úsalo para aplicar un layout o estilos cuando ningún elemento semántico describe el contenido.',
 		'<div class="grid">\n  <article>Primera ficha</article>\n  <article>Segunda ficha</article>\n</div>', 'grouping-content.html#the-div-element', 'contextual'),
-	note('h1', 'Texto', 'Marca un encabezado de primer nivel.',
+	note('h1', 'Encabezados', 'Marca un encabezado de primer nivel.',
 		'Usa un h1 descriptivo como título principal y ordena las subsecciones con h2, h3 y los niveles siguientes.',
 		'<h1>Guía de HTML</h1>\n<h2>Formularios</h2>\n<h3>Validación</h3>', 'sections.html#the-h1,-h2,-h3,-h4,-h5,-and-h6-elements'),
 	note('p', 'Texto', 'Representa un párrafo.',
@@ -40,7 +35,7 @@ export const htmlNotes = [
 	note('a', 'Texto', 'Crea un enlace cuando tiene un atributo href.',
 		'Usa un texto que describa el destino. Para una acción en la página, usa button.',
 		'<a href="/html">Consultar la referencia HTML</a>', 'text-level-semantics.html#the-a-element'),
-	note('ul', 'Texto', 'Agrupa una lista en la que el orden no importa.',
+	note('ul', 'Listas', 'Agrupa una lista en la que el orden no importa.',
 		'Usa li para sus elementos. Si la secuencia importa, usa ol.',
 		'<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>', 'grouping-content.html#the-ul-element'),
 	note('code', 'Texto', 'Representa un fragmento de código.',
@@ -64,13 +59,27 @@ export const htmlNotes = [
 	note('details', 'Interacción', 'Muestra y oculta contenido con un control nativo.',
 		'Usa summary para describir el contenido que se puede desplegar.',
 		'<details>\n  <summary>Ver requisitos</summary>\n  <p>Necesitas conexión para la primera visita.</p>\n</details>', 'interactive-elements.html#the-details-element'),
-	note('table', 'Datos', 'Representa datos con filas y columnas.',
+	note('table', 'Tablas', 'Representa datos con filas y columnas.',
 		'Añade caption para describir la tabla y marca los encabezados con th. Usa CSS para los layouts.',
-		'<table>\n  <caption>Resultados</caption>\n  <tr><th scope="col">Nombre</th><th scope="col">Total</th></tr>\n  <tr><td>Ana</td><td>12</td></tr>\n</table>', 'tables.html#the-table-element', 'contextual'),
-	note('font', 'HTML heredado', 'Elemento obsoleto que controlaba el aspecto del texto.',
-		'Para sustituirlo, aplica las propiedades CSS de fuente y color a un elemento apropiado.',
-		'<p class="aviso">Revisa el formulario.</p>\n<style>\n  .aviso { color: #a12525; font-weight: 600; }\n</style>', 'obsolete.html#non-conforming-features', 'obsoleto'),
-	note('center', 'HTML heredado', 'Elemento obsoleto que centraba su contenido.',
-		'Aplica text-align: center para centrar texto. Ajusta el layout con CSS si necesitas centrar cajas.',
-		'<p class="centrado">Texto centrado</p>\n<style>\n  .centrado { text-align: center; }\n</style>', 'obsolete.html#non-conforming-features', 'obsoleto')
+		'<table>\n  <caption>Resultados</caption>\n  <tr><th scope="col">Nombre</th><th scope="col">Total</th></tr>\n  <tr><td>Ana</td><td>12</td></tr>\n</table>', 'tables.html#the-table-element', 'contextual')
 ];
+
+const doctype = note(
+	'doctype', 'Documento', 'Declara el tipo de documento HTML al inicio del archivo.',
+	'Es una declaración. Ponla antes del elemento html para que el navegador use el modo estándar.',
+	'<!doctype html>\n<html lang="es">\n  <head><title>Mi sitio</title></head>\n  <body><h1>Inicio</h1></body>\n</html>',
+	'syntax.html#the-doctype', 'recomendado', '<!doctype html>'
+);
+
+const groupOrder = [
+	'Documento', 'Estructura', 'Encabezados', 'Texto', 'Anotaciones de texto', 'Citas y ediciones',
+	'Listas', 'Figuras', 'Multimedia', 'Contenido incrustado', 'Formularios', 'Interacción',
+	'Tablas', 'Scripts y componentes', 'HTML heredado'
+];
+const groupRank = (group: string) => {
+	const rank = groupOrder.indexOf(group);
+	return rank < 0 ? groupOrder.length : rank;
+};
+
+export const htmlNotes = [doctype, ...starterNotes, ...documentNotes, ...textNotes, ...formsAndTablesNotes, ...obsoleteNotes]
+	.sort((a, b) => groupRank(a.group) - groupRank(b.group));

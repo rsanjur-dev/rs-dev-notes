@@ -1,7 +1,7 @@
 export const topics = {
 	html: {
 		name: 'HTML',
-		description: 'Etiquetas para estructurar páginas, presentar contenido y crear formularios.',
+		description: 'Referencia de elementos del estándar HTML, con ejemplos y reemplazos para etiquetas obsoletas.',
 		sourceLabel: 'Ver en el estándar HTML'
 	},
 	css: {

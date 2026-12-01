@@ -1,6 +1,8 @@
 # RS Dev Notes
 
-Referencia rápida de programación en español. Reúne 57 fichas de HTML, CSS, JavaScript y TypeScript con criterios de uso, ejemplos copiables y enlaces al estándar.
+Referencia rápida de programación en español. Reúne 182 fichas de HTML, CSS, JavaScript y TypeScript con criterios de uso, ejemplos copiables y enlaces al estándar.
+
+La sección HTML cubre los 113 elementos nativos del [índice de WHATWG](https://html.spec.whatwg.org/multipage/indices.html#elements-3) y 29 elementos obsoletos. También incluye fichas sobre DOCTYPE, SVG, MathML y elementos personalizados.
 
 Sitio: [dev.rsanjur.com](https://dev.rsanjur.com)
 

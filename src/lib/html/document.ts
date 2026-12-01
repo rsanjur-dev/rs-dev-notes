@@ -34,7 +34,7 @@ export const documentNotes = [
 		'Úsalo para glosarios, enlaces relacionados o notas complementarias que se puedan leer por separado.',
 		'<aside>\n  <h2>Lecturas relacionadas</h2>\n  <a href="/guias/semantica">Semántica en HTML</a>\n</aside>', 'sections.html#the-aside-element', 'contextual'),
 	note('search', 'Estructura', 'Agrupa los controles de búsqueda o filtrado.',
-		'Coloca dentro el formulario de búsqueda o los filtros. Presenta los resultados fuera del bloque search.',
+		'Coloca dentro el formulario de búsqueda o los filtros. Presenta la lista principal de resultados fuera de search. Puedes incluir sugerencias inmediatas junto al campo.',
 		'<search>\n  <form action="/buscar">\n    <label for="consulta">Buscar artículos</label>\n    <input id="consulta" name="q" type="search">\n    <button>Buscar</button>\n  </form>\n</search>', 'grouping-content.html#the-search-element', 'contextual'),
 	note('h2', 'Encabezados', 'Abre una sección bajo un encabezado de primer nivel.',
 		'Usa h2 para cada sección principal de una página con un título h1. Elige el tamaño visual con CSS.',

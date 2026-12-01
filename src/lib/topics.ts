@@ -6,17 +6,17 @@ export const topics = {
 	},
 	css: {
 		name: 'CSS',
-		description: 'Selectores, layout y estilos para interfaces adaptables.',
+		description: 'Propiedades del núcleo de CSS y fichas de layout moderno, selectores, animación y diseño adaptable.',
 		sourceLabel: 'Ver en la especificación CSS'
 	},
 	js: {
 		name: 'JavaScript',
-		description: 'Sintaxis, colecciones, módulos y código asíncrono.',
-		sourceLabel: 'Ver en el estándar ECMAScript'
+		description: 'Nombres globales de ECMAScript, métodos del lenguaje, código asíncrono y APIs web.',
+		sourceLabel: 'Ver en la especificación'
 	},
 	ts: {
 		name: 'TypeScript',
-		description: 'Tipos, inferencia y configuración para proyectos TypeScript.',
+		description: 'Tipos utilitarios, patrones del Handbook y opciones de configuración para proyectos TypeScript.',
 		sourceLabel: 'Ver en la documentación de TypeScript'
 	}
 } as const;

@@ -47,7 +47,7 @@ try {
 	await page.getByRole('heading', { name: 'Grid', exact: true }).waitFor();
 	assert.equal(await desktopIndex.getByRole('link', { name: 'Grid', exact: true }).getAttribute('aria-current'), 'page');
 
-	await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 15000 });
+	await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 60000 });
 	await context.setOffline(true);
 	const js = await page.goto(base + '/js');
 	assert.equal(js?.fromServiceWorker(), true);

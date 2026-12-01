@@ -1,6 +1,6 @@
 # RS Dev Notes
 
-Referencia rápida de programación en español. La primera edición reúne 21 fichas de HTML con criterios de uso, ejemplos copiables y enlaces al estándar.
+Referencia rápida de programación en español. Reúne 57 fichas de HTML, CSS, JavaScript y TypeScript con criterios de uso, ejemplos copiables y enlaces al estándar.
 
 Sitio: [dev.rsanjur.com](https://dev.rsanjur.com)
 
@@ -8,7 +8,7 @@ Sitio: [dev.rsanjur.com](https://dev.rsanjur.com)
 
 Instala las dependencias con `bun install --frozen-lockfile`. Ejecuta `bun run dev` para editar el sitio o `bun run check` y `bun test` para comprobar los cambios.
 
-Las fichas están en [src/lib/html.ts](src/lib/html.ts). El índice, las rutas de las fichas, el sitemap y la caché offline se generan a partir de la misma colección. Usa «Obsoleto» cuando el estándar lo indique. Acompaña cada ficha con un ejemplo y la referencia primaria.
+Las fichas se mantienen en los archivos de cada tema en `src/lib`. El buscador, el índice lateral, las rutas, el sitemap y la caché offline se generan a partir del mismo catálogo. Usa «Obsoleto o deprecado» cuando la fuente documente ese estado. Acompaña cada ficha con un ejemplo y la referencia primaria.
 
 ## Probar la PWA
 

@@ -1,3 +1,5 @@
+import { cssModernNotes } from './css/modern.js';
+import { cssPropertyNotes } from './css/properties.js';
 import { makeNote as note } from './notes.js';
 
 const w3 = 'https://www.w3.org/TR/';
@@ -38,5 +40,7 @@ export const cssNotes = [
 		'h1 { font-size: clamp(2rem, 1rem + 4vw, 4rem); }', w3 + 'css-values-4/#funcdef-clamp', 'contextual'),
 	note('clip', 'clip', 'CSS heredado', 'Propiedad de recorte de CSS marcada como deprecada.',
 		'Usa clip-path para recortes nuevos. Con inset() especificas distancias respecto a los bordes de la caja.',
-		'.thumbnail { clip-path: inset(0 1rem); }', w3 + 'css-masking-1/#clip-property', 'obsoleto')
+		'.thumbnail { clip-path: inset(0 1rem); }', w3 + 'css-masking-1/#clip-property', 'obsoleto'),
+	...cssPropertyNotes,
+	...cssModernNotes
 ];

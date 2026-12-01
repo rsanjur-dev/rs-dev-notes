@@ -1,3 +1,5 @@
+import { tsUtilityNotes } from './ts/utilities.js';
+import { tsHandbookNotes } from './ts/handbook.js';
 import { makeNote as note } from './notes.js';
 
 const docs = 'https://www.typescriptlang.org/docs/';
@@ -40,5 +42,7 @@ export const tsNotes = [
 		'{\n  "compilerOptions": {\n    "strict": true\n  }\n}', 'https://www.typescriptlang.org/tsconfig/#strict'),
 	note('module-resolution-classic', 'moduleResolution: classic', 'Configuración', 'Estrategia de resolución de módulos retirada en TypeScript 6.0.',
 		'Usa bundler para una aplicación que pasa por un bundler, o nodenext si apuntará directamente al entorno moderno de Node.js.',
-		'{\n  "compilerOptions": {\n    "module": "preserve",\n    "moduleResolution": "bundler"\n  }\n}', docs + 'handbook/release-notes/typescript-6-0.html#deprecated---moduleresolution-classic', 'obsoleto')
+		'{\n  "compilerOptions": {\n    "module": "preserve",\n    "moduleResolution": "bundler"\n  }\n}', docs + 'handbook/release-notes/typescript-6-0.html#deprecated---moduleresolution-classic', 'obsoleto'),
+	...tsUtilityNotes,
+	...tsHandbookNotes
 ];

@@ -1,3 +1,7 @@
+import { jsLanguageNotes } from './js/language.js';
+import { jsIntlNotes } from './js/intl.js';
+import { jsGlobalNotes } from './js/globals.js';
+import { jsWebNotes } from './js/web.js';
 import { makeNote as note } from './notes.js';
 
 const ecma = 'https://tc39.es/ecma262/';
@@ -38,5 +42,9 @@ export const jsNotes = [
 		'// math.js\nexport const double = (n) => n * 2;\n\n// main.js\nimport { double } from "./math.js";', ecma + '#sec-imports'),
 	note('substr', 'String.prototype.substr()', 'JavaScript heredado', 'Método heredado de compatibilidad para extraer texto por inicio y longitud.',
 		'Para argumentos no negativos, puedes reemplazarlo con slice(inicio, inicio + longitud). Revisa los límites si la llamada original admite negativos.',
-		'const text = "javascript";\nconst start = 4;\nconst characterCount = 6;\nconst result = text.slice(start, start + characterCount);', ecma + '#sec-string.prototype.substr', 'obsoleto')
+		'const text = "javascript";\nconst start = 4;\nconst characterCount = 6;\nconst result = text.slice(start, start + characterCount);', ecma + '#sec-string.prototype.substr', 'obsoleto'),
+	...jsGlobalNotes,
+	...jsLanguageNotes,
+	...jsWebNotes,
+	...jsIntlNotes
 ];

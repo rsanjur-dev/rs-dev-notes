@@ -61,6 +61,6 @@ test('cada sección tiene fichas y rutas únicas', () => {
 
 test('el buscador encuentra sintaxis y combina tema y estado', () => {
 	expect(searchNotes(getIndex('js'), 'Array.prototype.map()').map(({ slug }) => slug)).toEqual(['array-map']);
-	expect(searchNotes(getIndex('ts'), 'moduleresolution', 'obsoleto').map(({ slug }) => slug)).toEqual(['module-resolution-classic']);
+	expect(searchNotes(getIndex('ts'), 'moduleresolution', 'obsoleto').map(({ slug }) => slug)).toEqual(['module-resolution-classic', 'module-resolution-node10']);
 	expect(searchNotes(getIndex(), '<button>').map(({ slug }) => slug)).toEqual(['button']);
 });

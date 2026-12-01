@@ -7,6 +7,10 @@ try {
 	const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
 	const page = await context.newPage();
 	const errors = [];
+	const pageDataRequests = [];
+	context.on('request', (request) => {
+		if (new URL(request.url()).pathname.endsWith('/__data.json')) pageDataRequests.push(request.url());
+	});
 	page.on('pageerror', (error) => errors.push(error.message));
 
 	const home = await page.goto(base);
@@ -31,7 +35,11 @@ try {
 	const sitemap = await context.request.get(base + '/sitemap.xml');
 	assert.equal(sitemap.status(), 200);
 	const sitemapXml = await sitemap.text();
-	for (const route of ['/html/button', '/html/textarea', '/html/video', '/html/thead', '/html/marquee', '/css/grid', '/js/array-map', '/ts/narrowing']) {
+	const publicRoutes = [
+		'/html/button', '/html/textarea', '/html/video', '/html/thead', '/html/marquee',
+		'/css/grid', '/js/array-map', '/ts/narrowing', '/css/color', '/js/fetch', '/ts/returntype'
+	];
+	for (const route of publicRoutes) {
 		assert.ok(sitemapXml.includes('<loc>https://dev.rsanjur.com' + route + '</loc>'));
 	}
 	const manifest = await context.request.get(base + '/manifest.webmanifest');
@@ -57,6 +65,12 @@ try {
 	const ts = await page.goto(base + '/ts/narrowing');
 	assert.equal(ts?.fromServiceWorker(), true);
 	await page.getByRole('heading', { name: 'Narrowing', exact: true }).waitFor();
+	await page.getByRole('link', { name: '← Referencia TypeScript' }).click();
+	await page.getByLabel('Buscar fichas').fill('ReturnType<T>');
+	const sourceDocument = await page.evaluate(() => performance.timeOrigin);
+	await page.getByRole('main').getByRole('link', { name: /ReturnType<T>/ }).click();
+	await page.getByRole('heading', { name: 'ReturnType<T>', exact: true }).waitFor();
+	assert.equal(await page.evaluate(() => performance.timeOrigin), sourceDocument);
 	await page.goto(base + '/html');
 	await page.getByLabel('Estado').selectOption('obsoleto');
 	await page.getByRole('main').getByRole('link', { name: /<font>/ }).click();
@@ -66,7 +80,19 @@ try {
 		assert.equal(offlineNavigation?.fromServiceWorker(), true);
 		await page.getByRole('heading', { name: '<' + tag + '>', exact: true }).waitFor();
 	}
+	for (const [route, title] of [['/css/color', 'color'], ['/js/fetch', 'fetch()'], ['/ts/returntype', 'ReturnType<T>']]) {
+		const response = await page.goto(base + route);
+		assert.equal(response?.fromServiceWorker(), true);
+		await page.getByRole('heading', { name: title, exact: true }).waitFor();
+	}
 	assert.deepEqual(errors, []);
+	assert.deepEqual(pageDataRequests, []);
+	const cachedPageData = await page.evaluate(async () => {
+		const stores = await Promise.all((await caches.keys()).map((name) => caches.open(name)));
+		const requests = (await Promise.all(stores.map((store) => store.keys()))).flat();
+		return requests.filter((request) => new URL(request.url).pathname.endsWith('/__data.json')).length;
+	});
+	assert.equal(cachedPageData, 0);
 
 	const mobileContext = await browser.newContext({ viewport: { width: 375, height: 812 } });
 	const mobile = await mobileContext.newPage();

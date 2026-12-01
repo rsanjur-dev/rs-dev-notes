@@ -1,0 +1,42 @@
+import { makeNote as note } from '../notes.js';
+
+const dom = 'https://dom.spec.whatwg.org/';
+
+export const jsWebNotes = [
+	note('query-selector', 'querySelector()', 'APIs web', 'Encuentra el primer elemento que coincide con un selector CSS.',
+		'Úsalo para buscar un control concreto. Comprueba si devuelve null cuando el elemento puede faltar.',
+		'const search = document.querySelector("input[type=search]");\nsearch?.focus();', dom + '#dom-parentnode-queryselector'),
+	note('query-selector-all', 'querySelectorAll()', 'APIs web', 'Obtiene una lista estática de elementos que coinciden con el selector.',
+		'Úsalo para recorrer las coincidencias de ese momento. Repite la consulta si necesitas reflejar cambios posteriores en el DOM.',
+		'for (const card of document.querySelectorAll(".card")) {\n  card.classList.add("ready");\n}', dom + '#dom-parentnode-queryselectorall'),
+	note('text-content', 'textContent', 'APIs web', 'Lee o reemplaza el texto de un nodo y sus descendientes.',
+		'Asígnale un valor para mostrar texto como texto. Al escribir en un elemento, sus hijos son reemplazados.',
+		'const status = document.querySelector("#status");\nif (status) status.textContent = "Cambios guardados";', dom + '#dom-node-textcontent'),
+	note('class-list', 'classList', 'APIs web', 'Permite consultar y actualizar clases CSS de un elemento.',
+		'Usa toggle(nombre, condición) para sincronizar una clase con un estado booleano.',
+		'const panel = document.querySelector("#panel");\nconst isOpen = true;\npanel?.classList.toggle("is-open", isOpen);', dom + '#dom-element-classlist'),
+	note('add-event-listener', 'addEventListener()', 'APIs web', 'Registra una función que se ejecuta cuando el objeto recibe un evento.',
+		'Usa un nombre de evento concreto y pasa una señal de aborto si necesitas retirar varios listeners juntos.',
+		'const controller = new AbortController();\nconst save = document.querySelector("#save");\nsave?.addEventListener("click", () => console.log("Guardar"), { signal: controller.signal });\n// Durante la limpieza, llama controller.abort().', dom + '#dom-eventtarget-addeventlistener'),
+	note('closest', 'closest()', 'APIs web', 'Busca el ancestro más próximo que coincide con un selector, incluyendo el propio elemento.',
+		'Úsalo al delegar eventos a un contenedor para reconocer un control aunque se pulse un icono dentro de él.',
+		'document.querySelector("#actions")?.addEventListener("click", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const button = event.target.closest("button[data-action]");\n  if (button) console.log(button.dataset.action);\n});', dom + '#dom-element-closest', 'contextual'),
+	note('fetch', 'fetch()', 'APIs web', 'Hace una solicitud y entrega una Response.',
+		'Comprueba response.ok antes de leer el cuerpo. Los estados HTTP de error llegan como respuestas y los fallos de red rechazan la promesa.',
+		'async function loadBook() {\n  const response = await fetch("/api/book");\n  if (!response.ok) throw new Error(`HTTP ${response.status}`);\n  return response.json();\n}', 'https://fetch.spec.whatwg.org/#fetch-method'),
+	note('abort-controller', 'AbortController', 'APIs web', 'Proporciona una señal para cancelar operaciones compatibles.',
+		'Conecta signal a la operación que quieras cancelar. Crea otro controlador para una operación nueva si el anterior ya fue abortado.',
+		'const controller = new AbortController();\nconst request = fetch("/api/catalog", { signal: controller.signal });\nrequest.catch((error) => {\n  if (error.name !== "AbortError") console.error(error);\n});\ndocument.querySelector("#cancel")?.addEventListener("click", () => controller.abort());', dom + '#interface-abortcontroller', 'contextual'),
+	note('url', 'URL', 'APIs web', 'Analiza una URL y permite acceder a sus componentes.',
+		'Pasa una base al resolver rutas relativas. Conserva la URL resultante como objeto si vas a editar sus parámetros.',
+		'const url = new URL("/html", location.origin);\nurl.searchParams.set("q", "formularios");\nconsole.log(url.href);', 'https://url.spec.whatwg.org/#url-class'),
+	note('url-search-params', 'URLSearchParams', 'APIs web', 'Lee y modifica los parámetros de una cadena de consulta.',
+		'Usa getAll si una clave admite varios valores. Deja que la API codifique espacios y símbolos.',
+		'const params = new URLSearchParams();\nparams.append("tema", "css");\nparams.append("tema", "js");\nconsole.log(params.toString());', 'https://url.spec.whatwg.org/#interface-urlsearchparams'),
+	note('form-data', 'FormData', 'APIs web', 'Reúne pares de nombre y valor, incluidos archivos, para enviarlos como datos de formulario.',
+		'Pasa un form para recoger sus controles con name. Al enviarlo con fetch, el navegador genera el encabezado multipart.',
+		'const form = document.querySelector("#upload");\nform?.addEventListener("submit", async (event) => {\n  event.preventDefault();\n  const response = await fetch(form.action, { method: "POST", body: new FormData(form) });\n  if (!response.ok) console.error("No se pudo guardar", response.status);\n});', 'https://xhr.spec.whatwg.org/#interface-formdata', 'contextual'),
+	note('local-storage', 'localStorage', 'APIs web', 'Guarda cadenas de texto asociadas al origen de la página.',
+		'Resérvalo para preferencias pequeñas. En contextos con almacenamiento restringido, la lectura y la escritura pueden fallar.',
+		'let theme = "dark";\ntry {\n  theme = localStorage.getItem("notes-theme") ?? theme;\n} catch {\n  // Conserva la preferencia por defecto.\n}', 'https://html.spec.whatwg.org/multipage/webstorage.html#dom-localstorage', 'contextual')
+];

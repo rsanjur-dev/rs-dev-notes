@@ -8,6 +8,10 @@ on:
         description: Publish the verified build for the Deploy job
         type: boolean
         default: false
+    outputs:
+      artifact_id:
+        description: ID of the verified build artifact
+        value: ${{ jobs.verify.outputs.artifact_id }}
 
 permissions:
   contents: read
@@ -16,6 +20,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,11 +45,12 @@ jobs:
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
           node scripts/smoke.mjs
       - name: Upload verified build
+        id: upload
         if: inputs.upload_build
         uses: actions/upload-artifact@v7
         with:
-          name: verified-build
+          name: verified-build-${{ github.run_attempt }}
           path: build/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7

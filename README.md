@@ -15,7 +15,7 @@ Sitio: [dev.rsanjur.com](https://dev.rsanjur.com)
 
 Instala las dependencias con `bun install --frozen-lockfile`. Ejecuta `bun run dev` para editar el sitio o `bun run check` y `bun test` para comprobar los cambios.
 
-Las fichas se mantienen en los archivos de cada tema en `src/lib`. El buscador, el índice lateral, las rutas, el sitemap y la caché offline se generan a partir del mismo catálogo. Usa «Obsoleto o deprecado» cuando la fuente documente ese estado. Acompaña cada ficha con un ejemplo y la referencia primaria.
+Las fichas se mantienen en los archivos de cada tema en `src/lib`. El buscador, el índice lateral, las rutas, el sitemap y la caché offline se generan a partir del mismo catálogo. Usa «Obsoleto o deprecado» cuando la fuente documente ese estado. Acompaña cada ficha con un ejemplo, la referencia primaria y un consejo específico en el archivo práctico del tema. En HTML, documenta los eventos que ayudan a usar ese elemento.
 
 ## Probar la PWA
 

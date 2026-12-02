@@ -25,4 +25,6 @@ Para repetir la prueba en Chromium, ejecuta `bunx playwright install chromium`, 
 
 ## Despliegue
 
-El sitio se publica con Cloudflare Workers Static Assets. Ejecuta `bun run build` y `bunx wrangler@4.170.0 deploy` desde una cuenta con acceso al dominio.
+Cada push a `main` ejecuta [Deploy](https://github.com/rsanjur-dev/rs-dev-notes/actions/workflows/deploy.yml). El workflow publica en Cloudflare Workers Static Assets la misma compilación que valida CI, incluida la prueba de la PWA en Chromium. También puedes ejecutar Deploy manualmente desde `main`.
+
+Para un despliegue local, ejecuta `bun run build` y `bunx wrangler@4.170.0 deploy` desde una cuenta con acceso al dominio.

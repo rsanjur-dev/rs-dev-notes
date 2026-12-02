@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      upload_build:
+        description: Publish the verified build for the Deploy job
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+      - run: bunx playwright install --with-deps chromium
+      - name: Verify the production build in Chromium
+        run: |
+          bun run preview --host 127.0.0.1 --port 4175 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
+          node scripts/smoke.mjs
+      - name: Upload verified build
+        if: inputs.upload_build
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-build
+          path: build/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1

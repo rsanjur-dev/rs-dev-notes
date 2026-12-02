@@ -5,6 +5,7 @@
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	let note = $derived(data.note);
+	let practical = $derived(data.practical);
 	let topic = $derived(topics[data.topic]);
 	let notePath = $derived('/' + data.topic + '/' + note.slug);
 	let copyFeedback = $state<{ path: string; message: string }>();
@@ -39,5 +40,22 @@
 	</div>
 	<pre class="example"><code>{note.example}</code></pre>
 	<p class="copy-status" role="status">{copyFeedback?.path === notePath ? copyFeedback.message : ''}</p>
+	{#if practical.events.length}
+		<h2>Eventos útiles</h2>
+		<dl class="note-events">
+			{#each practical.events as [name, description] (name)}
+				<div>
+					<dt><code>{name}</code></dt>
+					<dd>{description}</dd>
+				</div>
+			{/each}
+		</dl>
+	{/if}
+
+	{#if practical.tip}
+		<h2>Consejo práctico</h2>
+		<p class="note-tip">{practical.tip}</p>
+	{/if}
+
 	<a class="reference" href={note.source}>{topic.sourceLabel} <span aria-hidden="true">↗</span></a>
 </article>

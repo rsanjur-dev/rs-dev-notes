@@ -79,11 +79,20 @@ try {
 		const offlineNavigation = await page.goto(base + '/html/' + tag);
 		assert.equal(offlineNavigation?.fromServiceWorker(), true);
 		await page.getByRole('heading', { name: '<' + tag + '>', exact: true }).waitFor();
+		await page.getByRole('heading', { name: 'Consejo práctico', exact: true }).waitFor();
+		if (tag === 'input') {
+			await page.getByRole('heading', { name: 'Eventos útiles', exact: true }).waitFor();
+			for (const event of ['input', 'change', 'invalid']) {
+				await page.getByRole('term').filter({ hasText: new RegExp('^' + event + '$') }).waitFor();
+			}
+		}
 	}
 	for (const [route, title] of [['/css/color', 'color'], ['/js/fetch', 'fetch()'], ['/ts/returntype', 'ReturnType<T>']]) {
 		const response = await page.goto(base + route);
 		assert.equal(response?.fromServiceWorker(), true);
 		await page.getByRole('heading', { name: title, exact: true }).waitFor();
+		await page.getByRole('heading', { name: 'Consejo práctico', exact: true }).waitFor();
+		assert.equal(await page.getByRole('heading', { name: 'Eventos útiles', exact: true }).count(), 0);
 	}
 	assert.deepEqual(errors, []);
 	assert.deepEqual(pageDataRequests, []);
